@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="2026년 한국·글로벌 밈 100개를 월별·지역별·플랫폼별로 모아본 아카이브">
+<link rel="icon" href="data:,">
+<title>2026 밈 아카이브</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f4f0; --panel:#ffffff; --ink:#141414; --sub:#5c5c58; --line:#141414;
+  --pink:#ff4d8d; --blue:#2b5cff; --lime:#b8e62e; --yellow:#ffd21f; --violet:#7c4dff; --orange:#ff7a1a; --teal:#00b8a9;
+  --shadow:6px 6px 0 var(--ink);
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#101012; --panel:#1a1a1e; --ink:#f2f2ee; --sub:#a9a9a2; --line:#f2f2ee; --shadow:6px 6px 0 rgba(0,0,0,.85); }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+body.locked{overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{min-height:40px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 72px}
+
+/* hero — compact so cards show on the first screen */
+.hero{padding:26px 0 2px;position:relative}
+.hero .kicker{display:inline-block;background:var(--ink);color:var(--bg);font-weight:800;font-size:12.5px;padding:5px 11px;border-radius:999px;letter-spacing:.02em}
+.hero h1{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(38px,7vw,72px);line-height:1.02;margin:10px 0 4px;letter-spacing:-.01em}
+.hero h1 .yr{color:var(--pink);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+.stickers{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.sticker{border:2px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;background:var(--panel)}
+.sticker.s1{background:var(--yellow);color:#141414;transform:rotate(-2deg)}
+.sticker.s2{background:var(--pink);color:#fff;transform:rotate(1.5deg)}
+.sticker.s3{background:var(--lime);color:#141414;transform:rotate(-1deg)}
+.sticker.s4{background:var(--blue);color:#fff;transform:rotate(2deg)}
+
+/* controls — sticky on every width, filters collapsible on phones */
+.controls{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 8px;border-bottom:2px solid var(--line);margin-top:16px}
+.searchrow{display:flex;gap:8px;flex-wrap:nowrap}
+.searchbox{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:0 14px}
+.searchbox input{flex:1;border:0;background:none;outline:none;min-height:44px;font-size:16px;font-weight:600;min-width:0}
+select.sortsel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:0 10px;font-weight:800;min-height:48px;flex:0 0 auto}
+.filterbtn{display:none;flex:0 0 auto;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:0 14px;font-weight:800;min-height:48px}
+.filterbtn[aria-expanded="true"]{background:var(--ink);color:var(--bg)}
+.chiprow{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.chiprow .glabel{font-size:12px;font-weight:900;color:var(--sub);margin-right:2px;min-width:34px}
+.chip{border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-weight:800;font-size:13.5px;min-height:36px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.chip:active{transform:translateY(1px)}
+
+/* timeline — fixed 12 / 6 columns, never wraps into tall stacks */
+.timeline{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin:16px 0 2px}
+.tmonth{border:2px solid var(--line);border-radius:12px;background:var(--panel);padding:6px 2px;text-align:center;min-height:48px}
+.tmonth .m{font-family:Archivo,sans-serif;font-weight:900;font-size:14.5px}
+.tmonth .c{font-size:11px;color:var(--sub);font-weight:700}
+.tmonth[aria-pressed="true"]{background:var(--yellow);color:#141414}
+.tmonth[aria-pressed="true"] .c{color:#141414}
+.tmonth:disabled{opacity:.35;cursor:default}
+
+/* cards */
+.resultmeta{margin:20px 0 14px;font-weight:800;color:var(--sub);font-size:14px;scroll-margin-top:230px}
+.resultmeta b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;text-align:left;padding:0;width:100%}
+@media (hover:hover){.card:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--ink)}}
+@media (prefers-color-scheme:dark) and (hover:hover){.card:hover{box-shadow:9px 9px 0 rgba(0,0,0,.85)}}
+.poster{min-height:132px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:#141414;position:relative;overflow:hidden}
+.poster::after{content:attr(data-glyph);position:absolute;right:-6px;bottom:-34px;font-family:"Black Han Sans",sans-serif;font-size:130px;line-height:1;opacity:.16;pointer-events:none}
+.poster .tags{display:flex;gap:6px;flex-wrap:wrap;position:relative;z-index:1}
+.tag{background:#141414;color:#fff;font-size:11.5px;font-weight:900;padding:4px 9px;border-radius:999px}
+.tag.light{background:rgba(255,255,255,.85);color:#141414}
+.poster .title{font-family:"Black Han Sans",sans-serif;font-size:clamp(26px,3.4vw,34px);line-height:1.08;position:relative;z-index:1;word-break:keep-all}
+.poster .en{font-family:Archivo,sans-serif;font-weight:800;font-size:13px;opacity:.75;position:relative;z-index:1}
+.cardbody{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.origin{font-size:14.5px;line-height:1.6;color:var(--sub);font-weight:550;margin:0}
+.origin b{color:var(--ink)}
+.use{font-size:13.5px;font-weight:750;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:10px;padding:9px 12px;line-height:1.5}
+.bestvid{margin-top:auto;font-size:12.5px;color:var(--sub);font-weight:700;line-height:1.45}
+.plat{display:inline-block;font-weight:900;font-size:11px;padding:2px 8px;border-radius:6px;color:#fff;vertical-align:1px}
+.plat.tiktok{background:#141414}
+.plat.youtube{background:#ff0033}
+.plat.instagram{background:#d62976}
+.plat.x{background:#3a3a3a}
+.plat.etc{background:#777}
+@media (prefers-color-scheme:dark){.plat.tiktok{background:#f2f2ee;color:#141414}}
+.empty{border:2px dashed var(--line);border-radius:20px;padding:44px 22px;text-align:center;color:var(--sub);font-weight:700;line-height:1.6}
+.empty .big{font-family:"Black Han Sans",sans-serif;font-size:30px;color:var(--ink);display:block;margin-bottom:8px}
+.resetbtn{margin-top:16px;background:var(--yellow);color:#141414;border:2px solid var(--line);border-radius:999px;padding:8px 20px;font-weight:900;min-height:44px;box-shadow:4px 4px 0 var(--ink)}
+.loadmore{display:flex;justify-content:center;margin-top:26px}
+.loadmore button{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:10px 28px;font-weight:900;font-size:15px;min-height:50px;box-shadow:var(--shadow)}
+.loadmore button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.totop{position:fixed;right:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:40;width:50px;height:50px;border-radius:50%;border:2px solid var(--line);background:var(--yellow);color:#141414;font-weight:900;font-size:19px;box-shadow:4px 4px 0 var(--ink);display:none}
+.totop.show{display:block}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(10,10,10,.62);z-index:60;display:none;align-items:flex-end;justify-content:center;overscroll-behavior:contain}
+.overlay.open{display:flex}
+.sheet{background:var(--panel);color:var(--ink);width:min(760px,100%);max-height:92dvh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:24px 24px 0 0;border:2px solid var(--line);border-bottom:0;padding:0 0 calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (min-width:760px){.overlay{align-items:center;padding:22px}.sheet{border-radius:24px;border-bottom:2px solid var(--line);max-height:88dvh}}
+.sheetposter{padding:24px 24px 20px;color:#141414;position:relative;overflow:hidden}
+.sheetposter .title{font-family:"Black Han Sans",sans-serif;font-size:clamp(34px,7vw,52px);line-height:1.05;margin:12px 0 4px}
+.closebtn{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:2px solid #141414;background:#fff;color:#141414;font-weight:900;font-size:18px;z-index:2}
+.sheetbody{padding:20px 24px 0}
+.sheetbody h3{margin:22px 0 10px;font-size:16px;font-weight:900}
+.sheetbody p{line-height:1.65;color:var(--sub);font-weight:550;margin:0}
+.vidlist{display:flex;flex-direction:column;gap:10px}
+.vid{border:2px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.vid .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.vid .vt{font-weight:850;line-height:1.4;font-size:15px}
+.vid a.watchlink{display:inline-flex;align-items:center;min-height:40px;font-weight:900;text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:6px 16px;background:var(--yellow);color:#141414;align-self:flex-start}
+
+@media (max-width:640px){
+  .wrap{padding:0 14px 64px}
+  .grid{grid-template-columns:1fr;gap:14px}
+  .hero{padding-top:18px}
+  .hero h1{font-size:clamp(34px,10.5vw,44px)}
+  .stickers .sticker:nth-child(n+4){display:none}
+  .filterbtn{display:block}
+  .filters{display:none}
+  .filters.open{display:block}
+  .timeline{grid-template-columns:repeat(6,1fr)}
+  .resultmeta{scroll-margin-top:96px}
+  .poster{min-height:116px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="kicker">한국 · 글로벌 밈 100개 모음</span>
+    <h1><span class="yr">2026</span> 밈 아카이브</h1>
+    <div class="stickers" aria-hidden="true">
+      <span class="sticker s1">거제 야호~</span><span class="sticker s2">L을 가져가</span>
+      <span class="sticker s3">딸깍</span><span class="sticker s1">Huss Huss Huss</span><span class="sticker s4">감옥에서 누가 돌아왔게~?</span>
+    </div>
+  </header>
+
+  <div class="controls" role="region" aria-label="밈 검색과 필터">
+    <div class="searchrow">
+      <label class="searchbox"><span aria-hidden="true">⌕</span>
+        <input id="q" type="search" placeholder="밈 이름·쓰는 법·지역·플랫폼 검색 (예: 거제야호, 한국, 틱톡)" aria-label="밈 검색">
+      </label>
+      <select class="sortsel" id="sort" aria-label="정렬 기준">
+        <option value="recent">최신순</option>
+        <option value="name">이름순</option>
+      </select>
+      <button class="filterbtn" id="filterBtn" aria-expanded="false" aria-controls="filters">필터</button>
+    </div>
+    <div class="filters" id="filters">
+      <div class="chiprow" id="regionChips"><span class="glabel">지역</span></div>
+      <div class="chiprow" id="platformChips"><span class="glabel">플랫폼</span></div>
+      <div class="chiprow" id="catChips"><span class="glabel">종류</span></div>
+    </div>
+  </div>
+
+  <nav class="timeline" id="timeline" aria-label="월별 보기"></nav>
+
+  <main>
+    <p class="resultmeta" id="resultmeta"></p>
+    <div class="grid" id="grid"></div>
+    <div class="loadmore" id="loadmore" hidden><button id="loadmoreBtn" type="button"></button></div>
+    <div class="empty" id="empty" hidden>
+      <span class="big">아직 그 밈은 없어요</span>
+      검색어나 필터를 바꿔 보세요.<br>
+      <button class="resetbtn" id="resetBtn" type="button">필터 초기화</button>
+    </div>
+  </main>
+</div>
+
+<button class="totop" id="totop" type="button" aria-label="맨 위로">↑</button>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+var COLORS=["#ffd21f","#ff9ec4","#b8e62e","#8ecbff","#ffb27a","#c9b8ff","#7fe3d4","#ff8a7a"];
+var MEMES=[
+{id:"geoje",name:"거제 야호~",en:"GEOJE YAHO",region:"한국",month:3,cat:"유행어",glyph:"야",
+ origin:"리센느 원이의 개인 유튜브 채널 영상에서 일본인 멤버 <b>미나미</b>가 갸루 콘셉트로 외친 “거제! 야호~”가 쇼츠로 퍼지며 유행어가 됐습니다. 원이는 2026 유튜브 연말 결산 국내 최고 인기 크리에이터 1위, 거제 여행 영상은 1,600만 회를 넘겼습니다.",
+ use:"“○○ 야호~” — 지역·이름만 바꿔 무맥락으로 당당하게 외치기",
+ videos:[
+  {p:"youtube",t:"원이·미나미 거제 여행 — 이투데이 기사",views:16000000,likes:null,asof:"2026.12.02 보도 기준",url:"https://enter.etoday.co.kr/news/view/306091"},
+  {p:"youtube",t:"‘거제 야호’가 처음 나온 원이 채널 영상 (유튜브 원본)",views:2460000,likes:null,asof:"KBS 보도 기준",url:"https://www.youtube.com/embed/heifaIjlSUc"}]},
+{id:"prison",name:"감옥에서 누가 돌아왔게~?",en:"GUESS WHO'S BACK",region:"한국",month:6,cat:"유행어",glyph:"게",
+ origin:"크리에이터 <b>팔리아치(@82achii)</b>가 해외 ‘가짜 영상통화’ 콘텐츠에 출소한 남자친구 상황극을 얹은 영상에서 폭발적인 성량으로 외친 대사. 인스타그램 900만 조회수를 넘기며 “OO에서 누가 돌아왔게~?” 포맷으로 무한 변형됐습니다.",
+ use:"“휴가에서 누가 돌아왔게~?” — 장소만 바꿔 웅장한 귀환 선언하기",
+ videos:[
+  {p:"instagram",t:"팔리아치 ‘공주님의 안전귀가를 위해’ — 아이보스 기사",views:9000000,likes:null,asof:"2026년 7월 보도 기준",url:"https://www.i-boss.co.kr/ab-74668-5895"},
+  {p:"tiktok",t:"패러디 영상 (@allyz_1102)",views:434500,likes:43400,asof:"틱톡 집계 기준",url:"https://www.tiktok.com/@allyz_1102/video/7658572729204968705"}]},
+{id:"take-l",name:"L을 가져가",en:"TAKE THE L",region:"한국",month:9,cat:"챌린지",glyph:"L",
+ origin:"포트나이트 이모트 ‘Take the L’이 로블록스 RIVALS를 거쳐 유튜버 <b>권루트</b>의 발번역 외침으로 한국에 상륙했습니다. 이마에 L자를 대고 다리를 번갈아 차는 춤이 초등학생 사이에서 대유행했고, 11월 대표 밈으로 꼽혔습니다.",
+ use:"이마에 손가락 L자 + “L을 가져가!” — 패배 인정도 춤으로",
+ videos:[
+  {p:"youtube",t:"권루트 챌린지 #L을가져가 (2026.09.12)",views:7618954,likes:null,asof:"2026.11.28 집계",url:"https://www.youtube.com/embed/hoVJeMcSeto"},
+  {p:"youtube",t:"권루트 RIVALS 이모트 따라하기 — ‘L을 가져가’ 첫 등장 (2026.04.25)",views:null,likes:null,asof:"2026.11.28 집계",url:"https://www.youtube.com/embed/iqxGedQNi3E"},
+  {p:"youtube",t:"뉴스에 나온 권루트! L을 가져가! — 조회수 집계 페이지",views:881439,likes:14623,asof:"유튜브 공개 API 집계",url:"https://socialcounts.org/youtube-video-analytics/1t6eBoOluMY"}]},
+{id:"arrest",name:"체포하겠어",en:"YOU'RE UNDER ARREST",region:"한국",month:10,cat:"챌린지",glyph:"🚨",
+ origin:"아일릿(ILLIT) 타이틀곡 ‘체포하겠어(You're Under Arrest)’의 호루라기 사운드와 손가락 총 포인트 안무. 분홍색 창살이 내려오는 편집이 시그니처고, 틱톡에서는 공개 6일 만에 관련 영상이 26만 건을 넘었습니다.",
+ use:"“취뽀하겠어” “승진하겠어” — 가사를 내 소원으로 바꿔 부르기",
+ videos:[
+  {p:"youtube",t:"체포하겠어 - 아일릿(ILLIT) 공식 음원 영상",views:null,likes:null,asof:"유튜브 원본",url:"https://www.youtube.com/watch?v=hN9xX6vU_Y4"},
+  {p:"youtube",t:"#체포하겠어 with ATEEZ 성화 (ILLIT 공식 쇼츠)",views:null,likes:null,asof:"유튜브 원본",url:"https://www.youtube.com/shorts/2NoJe5P2tPk"},
+  {p:"youtube",t:"체포하랬더니 김채원을 냅다 껴안아 버림 | 아일릿 르세라핌 #shorts",views:null,likes:null,asof:"유튜브 원본",url:"https://www.youtube.com/shorts/vP1sWm9BIgE"},
+  {p:"youtube",t:"TUIDE 협업 챌린지 기록 — 11월 미디어 리포트 출처",views:3660000,likes:238000,asof:"2026.11.10 리포트 기준",url:"https://www.send.co/content/a8ZfAp0a"}]},
+{id:"bad",name:"BAD 챌린지 (최산)",en:"ATEEZ BAD",region:"한국",month:7,cat:"챌린지",glyph:"B",
+ origin:"에이티즈 ‘BAD’에서 멤버 <b>최산</b>의 가슴 파트 안무가 쇼츠·릴스를 강타했습니다. 원래 챌린지 구간이 아니었는데 최산이 직접 제안한 파트가 역주행을 만들었고, ‘북부대공’이라는 별명까지 얻었습니다.",
+ use:"절제된 동작 + 강렬한 표정 — 따라 하기 쉬운데 분위기는 압도적으로",
+ videos:[
+  {p:"tiktok",t:"산 × 배우 이상이 BAD 챌린지 기록 — 보도 기사 (틱톡 2,100만 뷰)",views:21000000,likes:null,asof:"더팩트 보도 기준",url:"https://news.countrymouse-englishspeaking.com/2026/12/ateez-san-aaa-2026-audience-manners.html"},
+  {p:"youtube",t:"ATEEZ ‘BAD’ 공식 뮤직비디오",views:null,likes:null,asof:"유튜브 원본 · 뮤직비디오 1억 뷰 돌파(2026.10.17)",url:"https://www.youtube.com/embed/-q_S27LbNKU"}]},
+{id:"nanri",name:"난리자베스",en:"NANRI-ZABETH",region:"한국",month:1,cat:"유행어",glyph:"난",
+ origin:"2026년 새해 첫 유행 밈. 인스타그램 크리에이터 오상추(@oh_sangchu)가 “2026년 유행어 배포합니다”라며 내놓은 말로, <b>난리 + 엘리자베스</b> — 놀랄 때 호들갑과 우아함을 동시에 표현합니다.",
+ use:"“진짜 난리자베스다” — 우아한 호들갑이 필요할 때",
+ videos:[{p:"instagram",t:"진짜 난리난 난리자베스 밈 — 위픽 기사",views:null,likes:null,asof:"수치 미확인",url:"https://letter.wepick.kr/post/24063"}]},
+{id:"dubai",name:"두쫀쿠",en:"DUBAI CHEWY COOKIE",region:"한국",month:1,cat:"음식",glyph:"쿠",
+ origin:"두바이 쫀득 쿠키. 지난해 하반기 입소문이 연초 오픈런·조기 품절 사태로 번졌고, 유튜브 2026 연말 결산 인기 주제에 올랐습니다. 두바이 초코 붕어빵, 두바이 쫀득 김밥 같은 변형 메뉴까지 쏟아졌습니다.",
+ use:"“두쫀쿠 먹어봤어?” — 2026년 초 대화의 시작",
+ videos:[{p:"youtube",t:"유튜브 2026 연말 결산 인기 주제 선정 — 농민신문 기사",views:null,likes:null,asof:"2026.12.02 발표",url:"https://nongmin.com/article/20261202500412"}]},
+{id:"setlog",name:"셋로그",en:"SETLOG",region:"한국",month:4,cat:"일상",glyph:"셋",
+ origin:"하루의 일상을 2초짜리 짧은 영상으로 기록해 SNS에 공유하는 유행. 꾸미지 않은 조각들이 모여 하루가 되는 형식이 대학생들 사이에서 번졌습니다.",
+ use:"친구들과 각자의 2초를 모아 하루 셋로그 완성하기",
+ videos:[{p:"etc",t:"셋로그(Setlog) 완벽 정리 — 뜻·사용법 (블로그 기사)",views:null,likes:null,asof:"수치 미확인",url:"https://peterpan-it.tistory.com/entry/%EC%85%8B%EB%A1%9C%EA%B7%B8Setlog-%EC%99%84%EB%B2%BD-%EC%A0%95%EB%A6%AC-%E2%80%94-%EB%9C%BB%C2%B7%EC%82%AC%EC%9A%A9%EB%B2%95%C2%B7%EC%99%9C-Z%EC%84%B8%EB%8C%80%EA%B0%80-%EC%97%B4%EA%B4%91%ED%95%98%EB%8A%94%EA%B0%80?category=1563499"}]},
+{id:"nyan",name:"냐냐냥",en:"NYANYANYANG",region:"한국",month:3,cat:"텍스트",glyph:"냥",
+ origin:"“다음 내용이 궁금하다면 냐냐냥!!! 을 입력하세요” — 2026년 3월 X·인스타·브랜드 계정까지 전 플랫폼에서 재유행한 입력형 밈입니다.",
+ use:"긴 글 끝에 “궁금하면 냐냐냥 입력” 달아두기",
+ videos:[{p:"etc",t:"슬랭덩크 — 냐냐냥 뜻·유래",views:null,likes:null,asof:"수치 미확인",url:"https://slangdunk.com/en/blog/%EB%83%90%EB%83%90%EB%83%A5-%EB%9C%BB-%EC%9C%A0%EB%9E%98"}]},
+{id:"interview",name:"면접 포기-번복",en:"I QUIT / I DON'T QUIT",region:"한국",month:8,cat:"텍스트",glyph:"면",
+ origin:"“죄송합니다 [면접] 포기하겠습니다.. 생각해보니 [면접]을 하겠습니다 진행하겠습니다..” — 면접 문자 캡처가 X에서 확산해 인스타 피드와 브랜드 계정까지 점령한 <b>핑퐁 구조</b> 텍스트 밈입니다.",
+ use:"[취준·시험·연차] 자리에 내 고민 넣어 핑퐁치기",
+ videos:[{p:"instagram",t:"캐해랩 신조어 사전 개별 항목 — 면접 포기하겠습니다",views:null,likes:null,asof:"수치 미확인",url:"https://www.kaehaelab.com/sinjo/%EB%A9%B4%EC%A0%91%ED%8F%AC%EA%B8%B0%ED%95%98%EA%B2%A0%EC%8A%B5%EB%8B%88%EB%8B%A4"}]},
+{id:"forever",name:"나 왜 이 순간이 영원할 것 같지…?",en:"FOREVER MOMENT",region:"한국",month:11,cat:"감성",glyph:"영",
+ origin:"2022년 드라마 ‘스물다섯 스물하나’의 대사가 2026년 밈으로 부활했습니다. 대사 뒤 리도어의 ‘영원은 그렇듯’이 흐르며, 행복한 순간에도 빨리 끝났으면 하는 순간에도 붙이는 숏폼 포맷이 됐습니다.",
+ use:"끝이 안 보이는 순간에 이 대사 한 줄 얹기",
+ videos:[{p:"etc",t:"요즘.zip 밈 항목 — 나 왜 이 순간이 영원할 것 같지…?",views:null,likes:null,asof:"수치 미확인",url:"https://yozm.zip/meme/3zzuh6"}]},
+{id:"chapssal",name:"한정선 요거트 찹쌀떡",en:"FRUIT MOCHI CRAZE",region:"한국",month:9,cat:"음식",glyph:"떡",
+ origin:"과일과 요거트를 넣은 찹쌀떡이 성수동에서 시작해 1시간 넘는 웨이팅 행렬을 만들었습니다. 고디바 모찌, 편의점 생초코모찌까지 퍼진 하반기 디저트 대란의 중심입니다.",
+ use:"“찹쌀떡 대란” — 웨이팅 인증샷이 곧 콘텐츠",
+ videos:[{p:"etc",t:"한정선 모찌 서울 가이드 — 요거트 찹쌀떡",views:null,likes:null,asof:"수치 미확인",url:"https://gajakorea.net/blog/hanjeongseon-mochi-seoul/"}]},
+{id:"neon",name:"안냥~ 이거 내 이모지야? / NEON",en:"A2O LITE NEON",region:"한국",month:10,cat:"챌린지",glyph:"안",
+ origin:"신인 걸그룹 A2O LITE의 ‘NEON’ 도입부 안무와 멤버 아이찡의 “안냥~ 이거 내 이모지야?” 순간이 밈이 됐고, 인플루언서 승헌쓰의 ‘니욘 앤 비욘’ 개사가 확산을 키웠습니다. 쇼츠로 화제가 된 이준은 멤버가 아니라 챌린지 참여자입니다.",
+ use:"“니욘 앤 비욘” — 도입부 안무와 함께",
+ videos:[{p:"youtube",t:"제이블랙 X 이준 - NEON 챌린지 #쇼츠",views:null,likes:null,asof:"유튜브 원본",url:"https://www.youtube.com/shorts/9uyj-C61PiY"}]},
+{id:"ai-song",name:"AI 노래 인기가요 1위",en:"AI SONG NO.1",region:"한국",month:11,cat:"AI",glyph:"AI",
+ origin:"2026년 11월 29일 SBS ‘인기가요’에서 AI 음악 프로젝트 <b>머무르</b>의 ‘꿈꾸던 어른이 되었나요?’가 총점 4,997점으로 1위를 차지했습니다. X 한국 실시간 트렌드 다섯 칸이 AI 노래 관련 키워드로 채워졌습니다.",
+ use:"“AI가 1위 하는 시대” — 음원 차트 논쟁의 단골 소재",
+ videos:[{p:"x",t:"AI 노래 ‘인기가요’ 1위 — 톱스타뉴스 기사",views:null,likes:null,asof:"2026.11.29 기준",url:"https://www.topstarnews.net/news/articleView.html?idxno=16288946"}]},
+{id:"kimchi",name:"김치통 26시간 사투",en:"KIMCHI CONTAINER",region:"한국",month:11,cat:"일상",glyph:"통",
+ origin:"안 열리는 김치통 뚜껑 하나를 <b>120만 명</b>이 함께 지켜본 스레드 실시간 중계. 별것 아닌 일에 다 같이 매달리는 2026년식 집단 관전 놀이의 대표 사례입니다.",
+ use:"사소한 사투를 실시간 중계하며 다 같이 지켜보기",
+ videos:[{p:"etc",t:"김치통 26시간 사투 뜻·유래 — 케이밈 개별 항목",views:1200000,likes:null,asof:"2026.11.29 기준 (지켜본 인원)",url:"https://www.kmeme.co.kr/meme/%EA%B9%80%EC%B9%98%ED%86%B5-26%EC%8B%9C%EA%B0%84-%EC%82%AC%ED%88%AC"}]},
+{id:"yar",name:"야르",en:"YARU REVIVAL",region:"한국",month:12,cat:"유행어",glyph:"야",
+ origin:"음식이나 상황이 매우 좋다는 뜻의 ‘야르하다’. 2003년 영화 ‘바람난 가족’에서 비롯된 표현이 약 20년 만에 새 세대 사이에서 다시 유행하고 있습니다. 밈은 사라지는 게 아니라 돌아온다는 증거.",
+ use:"맛있는 한 입에 “야르하다” 한마디",
+ videos:[{p:"etc",t:"캐해랩 신조어 사전 개별 항목 — 야르",views:null,likes:null,asof:"수치 미확인",url:"https://www.kaehaelab.com/sinjo/%EC%95%BC%EB%A5%B4"}]},
+{id:"bestie",name:"베스티 ‘연애의 조건’ 챌린지",en:"BESTie REVIVAL",region:"한국",month:11,cat:"챌린지",glyph:"연",
+ origin:"13년 전 노래가 후배 그룹 안무와 만나 역주행한 틱톡·릴스 챌린지. 2026년 하반기 숏폼을 지배한 ‘역주행 릴레이’의 한 축입니다.",
+ use:"옛 노래 + 새 안무 = 역주행 공식",
+ videos:[{p:"tiktok",t:"베스티 ‘연애의 조건’ 역주행 — 뉴시스 기사",views:null,likes:null,asof:"수치 미확인",url:"https://www.newsis.com/view/NISX20261116_0003869391"}]},
+
+{id:"huss",name:"Huss Huss Huss",en:"IN THIS TOWN… EXCEPT ME",region:"글로벌",month:11,cat:"챌린지",glyph:"H",
+ origin:"틱토커 <b>@larpniverse</b>가 11월 13일 올린 로블록스 영상. 농구공을 튀기며 “이 동네에선 다들 놀러 가는데 나만 연습해”라고 말하다 거친 숨소리 “huss, huss, huss”를 반복합니다. 6일 만에 3,600만 뷰를 넘겼고 립싱크 포맷으로 폭발했습니다.",
+ use:"다들 놀 때 혼자 연습하는 모습에 이 오디오 얹기",
+ videos:[
+  {p:"tiktok",t:"@larpniverse 원본 ‘While they are out partying’",views:53200000,likes:8950000,asof:"트렌드 트래커 집계",url:"https://www.tiktok.com/@larpniverse/video/7707635922652630285"},
+  {p:"tiktok",t:"@djfunkyehh 펑크·저지클럽 리믹스 — Know Your Meme 기록",views:3600000,likes:null,asof:"게시 4일 기준",url:"https://knowyourmeme.com/memes/huss-huss-huss-in-this-town-everybody-goes-out-partying-except-me"},
+  {p:"tiktok",t:"@harpsspams00 체육관 댄스 — ViralRemix 기록",views:6800000,likes:1290000,asof:"2026.11.21 기준",url:"https://viralremix.org/huss-huss-huss-dance"}]},
+{id:"punch",name:"펀치 원숭이",en:"PUNCH THE MONKEY",region:"글로벌",month:2,cat:"동물",glyph:"펀",
+ origin:"일본 이치카와 동물원의 아기 원숭이 <b>펀치</b>가 엄마에게 버려진 뒤 이케아 오랑우탄 인형을 끌어안고 다니는 영상이 전 세계를 울렸습니다. Know Your Meme 2월 독자 투표 1위, 해시태그 #HangInTherePunch가 20개국 이상에서 트렌딩했습니다.",
+ use:"“내 하나뿐인 위로” 캡션의 주인공",
+ videos:[
+  {p:"tiktok",t:"@news.com.au 틱톡 — 끌려간 뒤 인형에게 달려가는 펀치 (보도 기사)",views:98000000,likes:10000000,asof:"2026년 2월 말 보도 기준",url:"https://skibiditimes.com/news/punch-the-monkey-update-feb-26-2026-viral-japanese-monkey-story-zoo-and-video-deep-dive/"},
+  {p:"youtube",t:"NDTV 펀치 원숭이 영상",views:null,likes:null,asof:"수치 미확인",url:"https://www.youtube.com/watch?v=0T-y83-6geU"}]},
+{id:"penguin",name:"허무주의 펭귄",en:"NIHILIST PENGUIN",region:"글로벌",month:1,cat:"동물",glyph:"펭",
+ origin:"2007년 베르너 헤어초크 다큐멘터리 속, 무리와 바다를 등지고 산으로 홀로 걸어가는 아델리펭귄. 2026년 1월 오르간 연주 ‘L'Amour Toujours’와 결합한 틱톡 편집이 번아웃 세대의 상징이 됐습니다.",
+ use:"다 내려놓고 떠나고 싶을 때 이 펭귄 한 마리",
+ videos:[
+  {p:"tiktok",t:"허무주의 펭귄 — Know Your Meme 개별 항목 (@mobi.lek·@natur_gamler 편집 기록)",views:null,likes:null,asof:"게시 기록 기준",url:"https://knowyourmeme.com/memes/penguin-walking-toward-mountain-nihilist-penguin"},
+  {p:"tiktok",t:"@andrewcm9 ‘Be the damn penguin’ — 분석 기사",views:null,likes:3300000,asof:"보도 기준",url:"https://bytedigital.com/en/blog/the-nihilist-penguin-a-sociological-and-marketing-anatomy-of-a-meme"}]},
+{id:"reset",name:"2026 밈 대리셋",en:"GREAT MEME RESET / 2026 IS THE NEW 2016",region:"글로벌",month:1,cat:"텍스트",glyph:"16",
+ origin:"AI 슬롭과 브레인롯에 지친 사람들이 2026년 1월 1일 밈을 초기화하고 2016년 고전 밈으로 돌아가자고 외친 캠페인. “2026 is the new 2016” 스로우백 사진·옛 노래·스냅챗 필터가 연초 피드를 채웠습니다.",
+ use:"2016년 사진 올리며 “리셋을 위하여”",
+ videos:[{p:"tiktok",t:"@golden._vr의 밈 리셋 영상",views:null,likes:null,asof:"수치 미확인",url:"https://www.tiktok.com/@golden._vr/video/7552085505643465997"}]},
+{id:"malfoid",name:"말포이드",en:"MALFOID",region:"글로벌",month:9,cat:"팬아트",glyph:"M",
+ origin:"드레이코 말포이를 여자로 그린 팬아트 캐릭터. 9월 22일 X에서 시작해 일주일 만에 온 피드를 점령했고, meme.com이 꼽은 <b>2026년 가장 많이 검색된 밈</b> 1위입니다.",
+ use:"익숙한 장면에 말포이드 한 명 끼워 넣기",
+ videos:[{p:"x",t:"meme.com 개별 항목 — Malfoid (올해의 밈 1위)",views:null,likes:null,asof:"2026.12.11 업데이트",url:"https://meme.com/memes/malfoid-female-draco-malfoy"}]},
+{id:"jupiter",name:"목성 사건 2011",en:"JUPITER INCIDENT 2011",region:"글로벌",month:11,cat:"세계관",glyph:"목",
+ origin:"존재하지 않는 재난의 가짜 기록. 11월 21일 틱토커 @twxx5가 2011년 목성 미션의 가짜 블랙박스 녹음을 올리자, 스트리머들이 외계 열쇠에게 습격당하는 세계관을 모두가 한 조각씩 보태며 키웠습니다.",
+ use:"없는 사건의 추모글·생존자 명단을 진지하게 쓰기",
+ videos:[{p:"tiktok",t:"meme.com 개별 항목 — Jupiter Incident 2011 (올해의 밈 2위)",views:null,likes:null,asof:"2026.12.11 업데이트",url:"https://meme.com/memes/jupiter-incident-2011"}]},
+{id:"gucci-morty",name:"구찌 모티",en:"GUCCI MORTY",region:"글로벌",month:8,cat:"팬아트",glyph:"G",
+ origin:"‘릭 앤 모티’의 모티를 스키니진에 구찌 티셔츠 차림으로 다시 그린 그림. 8월 16일 인스타그램에 올라온 첫 버전이 약 8일 만에 좋아요 10만을 넘겼고, 하루 만에 X와 틱톡으로 번졌습니다.",
+ use:"갑자기 아우라 폭발한 사람에게 붙이는 별명",
+ videos:[{p:"instagram",t:"meme.com 개별 항목 — Gucci Morty (blephin_ 최초 게시 기록)",views:null,likes:100000,asof:"게시 약 8일 기준",url:"https://meme.com/memes/gucci-morty"}]},
+{id:"la-peace",name:"라 피스",en:"LA PEACE",region:"글로벌",month:8,cat:"유행어",glyph:"평",
+ origin:"마인크래프트 하드코어 방송에서 카이 세낫이 “That's lapis”를 너무 부드럽게 말해 ‘la peace’로 들린 순간. 차분한 노인과 빨간 화살표를 붙인 편집이 고대 지혜를 전하는 스승 포맷이 됐습니다.",
+ use:"엉뚱한 발음을 고대 지혜처럼 포장하기",
+ videos:[{p:"tiktok",t:"meme.com 개별 항목 — La Peace (@boughta 템플릿 기록)",views:null,likes:null,asof:"수치 미확인",url:"https://meme.com/memes/la-peace"}]},
+{id:"just-born",name:"안녕, 나 방금 태어났어",en:"HI, I WAS JUST BORN",region:"글로벌",month:8,cat:"AI",glyph:"👶",
+ origin:"구글 AI 오버뷰에 “hi, I was just born”을 입력하면 AI가 신생아에게 진지하게 축하와 조언을 건네는 스크린샷 밈. 10월 말 스페인어 버전이 두 번째 파도를 만들며 11월에 정점을 찍었습니다.",
+ use:"챗봇에게 말도 안 되는 상황을 진지하게 상담하기",
+ videos:[{p:"tiktok",t:"meme.com 개별 항목 — Hi, I Was Just Born (@chudlife31 최초 게시 기록)",views:null,likes:null,asof:"수치 미확인",url:"https://meme.com/memes/hi-i-was-just-born"}]},
+{id:"verity",name:"It's Me, It's Verity",en:"VERITY FAN SONG",region:"글로벌",month:7,cat:"음악",glyph:"V",
+ origin:"마인크래프트 호러 ARG ‘Verity’의 팬송. 유튜버 Horror Skunx가 7월 10일 올린 영상이 한 달 만에 1,700만 뷰를 넘겼고, 달콤한 멜로디와 섬뜩한 캐릭터의 대비가 틱톡 편집 포맷이 됐습니다.",
+ use:"귀여운 노래에 무서운 얼굴 얹기",
+ videos:[{p:"youtube",t:"meme.com 개별 항목 — It's Me, It's Verity (Horror Skunx 팬송 기록)",views:17000000,likes:null,asof:"게시 첫 달 기준",url:"https://meme.com/memes/its-me-its-verity"}]},
+{id:"ignore",name:"He Tryna Ignore It",en:"HE TRYNA IGNORE IT",region:"글로벌",month:5,cat:"리액션",glyph:"😐",
+ origin:"활활 타는 벽난로 앞에 태연히 앉은 흰 개, 그리고 르브론을 빤히 보는 NBA 슈퍼팬 사진. 누가 봐도 뻔한 걸 못 본 척하는 상황에 붙이는 캡션으로, 한 게시물이 하루 만에 좋아요 24.5만을 받았습니다.",
+ use:"뻔한 걸 못 본 척하는 사람에게 이 사진 투척",
+ videos:[{p:"x",t:"meme.com 개별 항목 — He Tryna Ignore It (@PJT_KIN 게시물 기록)",views:null,likes:245000,asof:"게시 하루 기준",url:"https://meme.com/memes/he-tryna-ignore-it"}]},
+{id:"mbappe",name:"독재자 음바페",en:"DICTATOR MBAPPÉ",region:"글로벌",month:7,cat:"스포츠",glyph:"⚽",
+ origin:"음바페를 마오 슈트와 군복 차림의 권위주의 통치자로 합성한 AI·포토샵 밈. 3월 틱톡에서 번져 월드컵 기간인 7월에 최대 파도를 만들었고, 팬들이 경기장에 군복 코스튬으로 나타나기까지 했습니다.",
+ use:"축구계 드라마를 지정학 뉴스처럼 다루기",
+ videos:[{p:"tiktok",t:"meme.com 개별 항목 — Dictator Mbappé (올해의 밈 8위)",views:null,likes:null,asof:"2026.12.11 업데이트",url:"https://meme.com/memes/dictator-mbappe"}]},
+{id:"cortisol",name:"코르티솔 스파이크",en:"CORTISOL LEVEL",region:"글로벌",month:3,cat:"리액션",glyph:"📈",
+ origin:"스트레스·충격·대리수치의 순간을 호르몬 수치처럼 재는 밈. Low–High 게이지 오버레이가 리액션 영상의 표준이 됐고, “holy cortisol spike”가 만능 반응이 됐습니다.",
+ use:"당황스러운 클립에 코르티솔 게이지 얹기",
+ videos:[{p:"tiktok",t:"meme.com 개별 항목 — Cortisol Level (올해의 밈 7위)",views:null,likes:null,asof:"2026.12.11 업데이트",url:"https://meme.com/memes/cortisol-level-cortisol-spike"}]},
+{id:"gut-genug",name:"Du bist gut genug",en:"DOOBIE SCOOT CANOE",region:"글로벌",month:6,cat:"음악",glyph:"♪",
+ origin:"독일 곡 ‘Gut Genug’의 “du bist gut genug(너는 충분히 잘하고 있어)”를 영어권이 ‘doobie scoot canoe’로 잘못 들으며 퍼진 여름의 위로 밈. 빌보드 차트 진입과 독일 올해의 청소년 단어 후보까지 올랐습니다.",
+ use:"면접 앞둔 친구에게 음성메모로 보내기",
+ videos:[{p:"youtube",t:"Kitschkrieg ‘Gut Genug’ 공식 클립",views:null,likes:null,asof:"수치 미확인",url:"https://www.youtube.com/watch?v=uh6KOA-oFwo"}]},
+{id:"hallelujah",name:"Everything Hallelujah",en:"BIEBER COACHELLA",region:"글로벌",month:4,cat:"음악",glyph:"할",
+ origin:"저스틴 비버가 코첼라 무대에서 일상의 작은 것들을 나열하며 매번 “hallelujah”를 붙인 데서 시작된 감사 리스트 포맷. 진심 버전과 비꼼 버전이 동시에 돌았습니다.",
+ use:"“단톡방이 조용하다, 할렐루야”",
+ videos:[{p:"youtube",t:"비버 코첼라 라이브 공식 녹음",views:null,likes:null,asof:"수치 미확인",url:"https://www.youtube.com/watch?v=GuOt7iANSO4"}]},
+{id:"jimothy",name:"라쿤 지모시",en:"JIMOTHY THE RACCOON",region:"글로벌",month:7,cat:"동물",glyph:"🦝",
+ origin:"시애틀 뒷마당에 나타난, 짧은 척추 증후군으로 동글동글한 라쿤. 7월 14일 인스타그램 릴스 하나로 ‘조금 이상하게 생겼지만 잘 살아가는 존재’의 마스코트가 됐습니다.",
+ use:"“1월의 나: 지모시”",
+ videos:[{p:"instagram",t:"Kiana Hall의 원본 지모시 릴스",views:null,likes:null,asof:"수치 미확인",url:"https://www.instagram.com/reel/DayHOfryG7Z/"}]},
+{id:"partying",name:"While They're Out Partying",en:"WHILE THEY'RE OUT PARTYING BTW",region:"글로벌",month:10,cat:"챌린지",glyph:"🍔",
+ origin:"“다들 놀러 갔을 때 btw” 캡션 아래 쓸데없지만 진심인 기술을 자랑하는 포맷. 맥도날드 버거를 초고속으로 포장하는 영상이 3일 만에 3,500만 뷰를 찍으며 Huss 밈의 토양이 됐습니다.",
+ use:"남들 놀 때 갈고닦은 하찮은 기술 자랑하기",
+ videos:[
+  {p:"tiktok",t:"@ryu_da_sigma 맥도날드 버거 포장 — Know Your Meme 기록",views:35000000,likes:null,asof:"게시 3일 기준",url:"https://knowyourmeme.com/memes/while-they-are-out-partying"},
+  {p:"tiktok",t:"meme.com 개별 항목 — While They're Out Partying (@itsjus_parker 기록)",views:23000000,likes:null,asof:"게시 9개월 누적",url:"https://meme.com/memes/while-they-are-out-partying"}]},
+{id:"kungfu",name:"쿵푸 병 차기",en:"KUNG FU FIGHTING BOTTLE STACK",region:"글로벌",month:11,cat:"챌린지",glyph:"병",
+ origin:"‘Kung Fu Fighting’에 맞춰 쌓아 올린 물병을 발차기로 떨어뜨리는 챌린지. 틱톡에서 인스타그램으로 넘어왔고, 이 노래를 쓴 릴스가 16.4만 개를 넘겼습니다.",
+ use:"물병 쌓고 발차기 한 방으로 정리하기",
+ videos:[{p:"etc",t:"NewEngen 틱톡 트렌드 — Kung Fu Fighting Bottle Stack 섹션",views:null,likes:null,asof:"릴스 16.4만 개 (2026.11 기준)",url:"https://newengen.com/insights/tiktok-trends/"}]},
+{id:"ddalkkak",name:"딸깍",en:"DDALKKAK",region:"한국",month:11,cat:"유행어",glyph:"딸",origin:"클릭 한 번으로 쉽게 해낸다는 뜻. 게임 커뮤니티에서 쓰이던 말이 AI가 일상화되며 폭발했고, 캐릿 빅데이터 집계(1~10월)에서 <b>2026년 가장 많이 쓰인 밈 1위</b>를 차지했습니다.",use:"“보고서 AI로 딸깍했어” — 칭찬인지 욕인지는 맥락으로",videos:[{p:"etc",t:"요즘.zip 밈 항목 — 딸깍",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://yozm.zip/meme/c93ys4"}]},
+{id:"bamti",name:"밤티",en:"BAMTI",region:"한국",month:5,cat:"유행어",glyph:"밤",origin:"촌스럽고 어설퍼서 별로인 것. 라인플레이 아바타 ‘밤티’의 캡처가 X에서 화제가 되며 못생김·어설픔의 대명사가 됐고, 일부러 어설픈 스타일을 가리키는 말로도 번졌습니다.",use:"“셀프 앞머리 완전 밤티…” — 결과물에만 쓰기",videos:[{p:"etc",t:"밤티 뜻 개별 글",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://infodemic.kr/4226"}]},
+{id:"wonyoung",name:"장원영",en:"JANG WONYOUNG",region:"한국",month:5,cat:"유행어",glyph:"원",origin:"밤티의 반대말. 예쁘고 완성도 높은 것을 아이브 장원영의 이름으로 칭찬하는 표현으로, ‘미감’이 중요한 가치가 된 세대의 말입니다.",use:"“시험 끝나고 먹는 마라탕은 장원영 마라탕”",videos:[{p:"etc",t:"신조어 항목 — 장원영이다",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://geulbaro.beforeforget.co.kr/neologisms/jang-won-yeong-i-da/"}]},
+{id:"ssyagal",name:"쌰갈",en:"SSYAGAL",region:"한국",month:3,cat:"유행어",glyph:"쌰",origin:"어이없거나 황당할 때, 현타가 올 때 내뱉는 순화된 감탄사. 한중 커플 크리에이터 여다노 채널의 다노 말버릇에서 퍼졌습니다.",use:"“이게 된다고? 쌰갈”",videos:[{p:"etc",t:"샤갈 뜻 정리 글 — 쌰갈",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://lang001.trueheartstock.com/248"}]},
+{id:"sunae",name:"순애",en:"PURE LOVE",region:"한국",month:6,cat:"감성",glyph:"순",origin:"한 사람을 깊고 열렬하게 사랑하는 마음. 달달한 커플 장면에 “이런 사랑 아니면 하기도 싫다”는 댓글과 함께 붙는, 연애 기대치가 높아진 시대의 밈입니다.",use:"보기 좋은 커플 영상에 “순애다…” 한마디",videos:[{p:"etc",t:"캐릿 2026 밈 총정리 출처·기사 — 순애",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.careet.net/Newsletter/Detail?id=4619",roundup:1}]},
+{id:"freeze-dry",name:"동결건조",en:"FREEZE-DRY ME",region:"한국",month:3,cat:"감성",glyph:"동",origin:"좋아하는 사람이 지금 모습 그대로 영원히 머물렀으면 좋겠다는 애정 표현. “엄마를 동결건조하고 싶다”는 사연이 방송까지 타며 퍼졌습니다.",use:"“우리 강아지 동결건조해줘” — 영원히 그대로 있어달라는 뜻",videos:[{p:"etc",t:"인스티즈 일상 글 — 엄마 동결건조",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.instiz.net/name/67941393?page=300&category=1"}]},
+{id:"youngkkuk",name:"영크크",en:"YOUNG CREATOR CREW",region:"한국",month:2,cat:"유행어",glyph:"영",origin:"나이와 무관하게 자기 색깔로 트렌디한 콘텐츠를 만드는 사람. 보이그룹 코르티스의 곡 ‘YOUNGCREATORCREW’에서 줄인 말입니다.",use:"“그 할머니 완전 영크크야”",videos:[{p:"youtube",t:"캐해랩 신조어 사전 개별 항목 — 영크크 (2월 첫 등장)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.kaehaelab.com/sinjo/%EC%98%81%ED%81%AC%ED%81%AC"}]},
+{id:"neulkkuk",name:"늙크크",en:"OLD CREATOR CREW",region:"한국",month:5,cat:"유행어",glyph:"늙",origin:"영크크의 반대말. 트렌드를 못 따라가는 올드한 감각이나 사람을 가리키며, 자조적으로 쓰는 경우가 많습니다.",use:"“이 밈 처음 봐? 늙크크 인증”",videos:[{p:"etc",t:"캐해랩 신조어 사전 개별 항목 — 늙크크 (5월 첫 등장)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.kaehaelab.com/sinjo/%EB%8A%99%ED%81%AC%ED%81%AC"}]},
+{id:"rested-youth",name:"쉬었음 청년",en:"RESTED YOUTH",region:"한국",month:3,cat:"일상",glyph:"쉼",origin:"일도 구직도 하지 않으며 통계 조사에 ‘쉬었음’이라 답한 청년. 행정 용어가 세대 이름이 됐고, ‘숨고르기 청년’으로 바꾸자는 논의와 “안 뽑음 기업”이라는 반격 밈까지 나왔습니다.",use:"“제가 쉬었음 청년이 아니라 님들이 안 뽑음 기업인 겁니다”",videos:[{p:"x",t:"쉬었음 청년 뜻·유래 — 조사 체크박스가 세대 이름이 되기까지",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://slangdunk.com/en/blog/쉬었음-청년-뜻-유래"}]},
+{id:"yunjeonga",name:"윤정아 챌린지",en:"YUNJEONG-A CHALLENGE",region:"한국",month:1,cat:"챌린지",glyph:"윤",origin:"“윤정아 윤정아 / 왜요 쌤 왜요 쌤 / 피아노 방에서 뭐 먹지 말랬지 / 죄송해요 쌤” — 짧은 상황극 노래에 맞춰 두 명이 주고받는 콜앤리스폰스 챌린지입니다.",use:"이름만 바꿔 “○○아 ○○아, 왜요 쌤”으로 부르기",videos:[{p:"youtube",t:"캐해랩 신조어 사전 개별 항목 — 윤정아 챌린지",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.kaehaelab.com/sinjo/%EC%9C%A4%EC%A0%95%EC%95%84%EC%B1%8C%EB%A6%B0%EC%A7%80"}]},
+{id:"eommisae",name:"엄미새",en:"MOM-OBSESSED",region:"한국",month:6,cat:"일상",glyph:"엄",origin:"엄마와 유난히 친해 여행·쇼핑·일상을 함께 공유하는 사람이 스스로를 가리키는 말. 연인 대신 엄마를 고르는, 안전하고 편안한 관계를 추구하는 분위기를 반영합니다.",use:"“주말엔 엄마랑 데이트, 나 완전 엄미새”",videos:[{p:"etc",t:"밈레이더 — 엄미새 뜻",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://meme-radar-6eq.pages.dev/slang/ommisae"}]},
+{id:"azasu",name:"아자스",en:"AZASU",region:"한국",month:4,cat:"유행어",glyph:"아",origin:"일본어 ‘아리가토 고자이마스’를 줄인 캐주얼한 감사 인사. 선배가 커피를 사줄 때 “아자스~” 한마디면 끝나는, 살짝 얄미운 맛이 포인트입니다.",use:"“커피 감사합니다” 대신 “아자스~”",videos:[{p:"etc",t:"KChingu — 아자스 뜻과 쓰임새",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://kchingu.net/ko/learn/ajaseu/"}]},
+{id:"kkeodeureok",name:"꺼드럭대다",en:"KKEODEUREOK",region:"한국",month:8,cat:"유행어",glyph:"꺼",origin:"거만스럽게 잘난 체하며 자꾸 버릇없이 구는 모양새를 가리키는 말. 2026년 올해의 밈 목록에 오를 만큼 커뮤니티에서 자주 소환됐습니다.",use:"“또 꺼드럭대네” — 잘난 체하는 사람에게",videos:[{p:"etc",t:"[댓글사전] ‘꺼드럭대네’ — 뉴스픽 기사",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://m.newspic.kr:443/view.html?nid=2026112815000053315&pn=668"}]},
+{id:"ppiero",name:"삐에로 (○○삐)",en:"PIERROT BOYFRIEND",region:"한국",month:8,cat:"텍스트",glyph:"삐",origin:"“남자친구가 삐에로인데 집에서 결혼을 반대한다”는 커뮤니티 글에서 시작된 말장난. 삐에로 출신을 ‘삐출’이라 부르고, 특징별로 ‘○○삐’라 부르는 호칭 놀이로 번졌습니다.",use:"“우리 집은 삐출 반대래” — 진지한 고민인 척하기",videos:[{p:"etc",t:"인크로스 트렌드 리포트 — 삐에로 섹션",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://incross.com/ko/insight/report.asp?mode=view&page=2&pageSize=12&serboardsort=&searchStr=&idx=11062"}]},
+{id:"raeulla",name:"라을라",en:"RAEULLA",region:"한국",month:5,cat:"유행어",glyph:"라",origin:"하품이나 머쓱한 실수를 성악가 발성처럼 “라을라~” 하고 넘기는 의성어 밈. 긍정·부정 상황 모두 추임새처럼 붙습니다.",use:"하품 대신 “라을라~~” 길게 뽑기",videos:[{p:"etc",t:"캐해랩 신조어 사전 개별 항목 — 라을라 (5월 첫 등장)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.kaehaelab.com/sinjo/%EB%9D%BC%EC%9D%84%EB%9D%BC"}]},
+{id:"fulltime-child",name:"전업자녀",en:"FULL-TIME CHILD",region:"한국",month:1,cat:"일상",glyph:"전",origin:"부모와 함께 살며 청소·식사 준비 등 가사를 도맡는 성인 자녀. 캥거루족과 달리 ‘1인분 몫은 한다’는 반발이 담긴 표현으로, 중국에서 건너온 현상이 한국에서도 화제가 됐습니다.",use:"“직업이 뭐예요?” “전업자녀요. 가사 담당입니다”",videos:[{p:"etc",t:"캥거루족이 아니라 ‘전업자녀’ — 시사저널",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://n.news.naver.com/article/586/0000126667"}]},
+{id:"home-protector",name:"홈프로텍터",en:"HOME PROTECTOR",region:"한국",month:9,cat:"일상",glyph:"홈",origin:"전업자녀의 다른 이름. 부모 집에 살며 집을 지키는 ‘자택 경비원’이라는 자조 섞인 해학으로, “홈프로텍터로 취업하고 싶다”는 밈까지 나왔습니다.",use:"“엄마 출근하면 내 근무 시작, 홈프로텍터”",videos:[{p:"youtube",t:"Kangaroos, Parasites and Full-Time Children — 전업자녀·홈프로텍터",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.youtube.com/shorts/enyjhg2EPyI"}]},
+{id:"yang-uiji",name:"자려고 누웠는데 양의지",en:"YANG UI-JI",region:"한국",month:5,cat:"음악",glyph:"양",origin:"아이오아이 노래 ‘갑자기’의 첫 소절이 두산 양의지 응원가와 겹쳐 들린다는 데서 나온 개사 밈. 야구팬과 아이돌팬이 동시에 터지는 음성 말장난입니다.",use:"“자려고 누웠는데~ 양의지~” 흥얼거리기",videos:[{p:"youtube",t:"캐해랩 신조어 사전 개별 항목 — 자려고 누웠는데 양의지 (5월)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.kaehaelab.com/sinjo/%EC%9E%90%EB%A0%A4%EA%B3%A0%EB%88%84%EC%9B%A0%EB%8A%94%EB%8D%B0%EC%96%91%EC%9D%98%EC%A7%80"}]},
+{id:"mihon",name:"미혼 앤 비혼",en:"NEON AND BEYOND",region:"한국",month:10,cat:"음악",glyph:"미",origin:"A2O LITE 데뷔곡 ‘NEON’의 “Neon and beyond”가 ‘미혼 앤 비혼’으로 들린다는 몬더그린 밈. ‘이혼 앤 비혼’, ‘위염 앤 비염’ 같은 변형 패러디가 숏폼을 채웠습니다.",use:"노래 흥얼거리며 “미혼 앤 비혼~” 상태 고백하기",videos:[{p:"youtube",t:"미혼 앤 비혼 뜻·유래 — 밈캐치",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://catchmeme.com/memes/vxb6teju-%EB%AF%B8%ED%98%BC-%EC%95%A4-%EB%B9%84%ED%98%BC"}]},
+{id:"chaekeopkwae",name:"책없쾌",en:"NO-RESPONSIBILITY PLEASURE",region:"한국",month:7,cat:"텍스트",glyph:"책",origin:"‘책임 없는 쾌락’의 줄임말. 책임은 안 지고 즐거움만 누리는 상황, 남의 아이를 잠깐 봐주거나 응원만 하는 관람에 붙입니다.",use:"“조카랑 놀기만 하고 반납, 책없쾌 최고”",videos:[{p:"etc",t:"캐해랩 신조어 사전 개별 항목 — 책없쾌 (7월 첫 등장)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.kaehaelab.com/sinjo/%EC%B1%85%EC%97%86%EC%BE%8C"}]},
+{id:"dubu-arab",name:"두부상 · 아랍상",en:"TOFU FACE / ARAB FACE",region:"한국",month:8,cat:"일상",glyph:"두",origin:"둥글고 부드러운 인상은 두부상, 짙고 날카로운 인상은 아랍상. 서로 반대 타입에게 끌린다는 ‘아랍두부 이론’까지 도는 2026년 얼굴 분류법입니다.",use:"“넌 두부상이라 아랍상한테 끌릴 운명”",videos:[{p:"etc",t:"조선일보 방송 기사 — 아랍상·두부상",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.chosun.com/entertainments/broadcast/2026/11/18/GBSTQZBXMI2GIMZZGIZTMMDDMM/"}]},
+{id:"jungti",name:"중티",en:"JUNGTI",region:"한국",month:3,cat:"유행어",glyph:"중",origin:"‘중국 티 난다’의 줄임말로 과하게 화려한 스타일을 가리켰다가, 중드 열풍과 함께 ‘과잉의 미학’이라는 칭찬으로 의미가 뒤집힌 말입니다.",use:"“중티인데 예쁘다” — 요즘은 칭찬으로 통합니다",videos:[{p:"etc",t:"브런치 글 — 중티",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://brunch.co.kr/@vivitheone/305"}]},
+{id:"jota",name:"좋🤙다👍",en:"JOTA",region:"한국",month:1,cat:"유행어",glyph:"좋",origin:"새끼손가락을 폈다가 엄지를 세우며 “좋다” 하는 손동작 밈. 김해준 채널 영상 속 시민의 동작에서 퍼져 소소한 긍정의 표현이 됐습니다.",use:"맛있는 한 입에 손동작과 함께 “좋다”",videos:[{p:"youtube",t:"캐해랩 신조어 사전 개별 항목 — 쑥부르스 (좋🤙다👍)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.kaehaelab.com/sinjo/%EC%91%A5%EB%B6%80%EB%A5%B4%EC%8A%A4"}]},
+{id:"osalhim",name:"오살힘",en:"TODAY'S ENERGY",region:"한국",month:7,cat:"감성",glyph:"오",origin:"‘오늘을 살아갈 힘’의 줄임말. 최애 사진, 음식, 반려동물처럼 하루를 버티게 하는 작은 에너지를 가리킵니다.",use:"“최애 직캠 봤으니 오늘 오살힘 충전 완료”",videos:[{p:"etc",t:"2026 한국 MZ 슬랭 가이드 총정리 출처·기사 — 오살힘",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://seoulwindow.com/en/guides/korean-mz-slang-2026/",roundup:1}]},
+{id:"ganbare",name:"간바레 챌린지",en:"GANBARE CHALLENGE",region:"한국",month:3,cat:"챌린지",glyph:"간",origin:"일본 응원곡에 3분할 화면과 깜찍한 안무를 얹는 숏폼 챌린지. 표정·안무·가창을 나눠 담는 만능 응원 포맷입니다.",use:"시험 앞둔 친구에게 간바레 영상 보내기",videos:[{p:"tiktok",t:"캐해랩 신조어 사전 개별 항목 — 간바레 챌린지 (3월 첫 등장)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.kaehaelab.com/sinjo/%EA%B0%84%EB%B0%94%EB%A0%88%EC%B1%8C%EB%A6%B0%EC%A7%80"}]},
+{id:"bolkku",name:"볼꾸",en:"PEN DECORATING",region:"한국",month:2,cat:"일상",glyph:"볼",origin:"볼펜 꾸미기. 다꾸·백꾸를 잇는 2026년 꾸미기 트렌드로, 필통 속 볼펜 하나까지 취향으로 채우는 놀이입니다.",use:"“내 볼꾸 봐, 비즈까지 달았어”",videos:[{p:"instagram",t:"캐해랩 신조어 사전 개별 항목 — 볼꾸 (2월 첫 등장)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.kaehaelab.com/sinjo/%EB%B3%BC%EA%BE%B8"}]},
+{id:"jemmini",name:"젬민이",en:"GEMINI PERSON",region:"한국",month:1,cat:"AI",glyph:"젬",origin:"AI 제미나이에게 모든 의사결정을 맡기는 사람. 메뉴 고르기부터 인생 상담까지 AI 과의존형 인간을 가리키는 말입니다.",use:"“점심 뭐 먹을지 젬민이한테 물어봐”",videos:[{p:"etc",t:"캐해랩 신조어 사전 개별 항목 — 젬민이 (1월 첫 등장)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.kaehaelab.com/sinjo/%EC%A0%AC%EB%AF%BC%EC%9D%B4"}]},
+{id:"kkeomeoksari",name:"꺼먹살이",en:"KKEOMEOKSARI",region:"한국",month:7,cat:"캐릭터",glyph:"꺼",origin:"넷플릭스 드라마 ‘동궁’의 2등신 괴물 캐릭터. 극중 설정은 무서운 귀매인데 생김새가 귀여워 팬아트와 굿즈 요청이 쏟아진 ‘조선 그루트’입니다.",use:"무서운 척하는 귀여운 것에게 “꺼먹살이 같아”",videos:[{p:"etc",t:"캐해랩 신조어 사전 개별 항목 — 꺼먹살이 (7월 첫 등장)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.kaehaelab.com/sinjo/%EA%BA%BC%EB%A8%B9%EC%82%B4%EC%9D%B4"}]},
+{id:"meccha",name:"멧챠 카멜레온",en:"MECCHA CHAMELEON",region:"한국",month:7,cat:"챌린지",glyph:"멧",origin:"배경과 비슷하게 캐릭터를 칠하고 사물인 척 숨는 숨바꼭질 게임. 배경에 녹아든 사진이나 어설픈 위장에 붙이는 말이 됐습니다.",use:"“저기 숨어 있는 거 멧챠 카멜레온이냐”",videos:[{p:"youtube",t:"캐해랩 신조어 사전 개별 항목 — 멧챠 카멜레온 (7월 첫 등장)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.kaehaelab.com/sinjo/%EB%A9%A7%EC%B1%A0%EC%B9%B4%EB%A9%9C%EB%A0%88%EC%98%A8"}]},
+{id:"seokgamoney",name:"석가머니",en:"SEOKGA-MONEY",region:"한국",month:9,cat:"일상",glyph:"석",origin:"휴대폰으로 염주를 굴리고 목탁을 두드리는 불교힙 앱. 2026년 9월 앱스토어 1위 신드롬을 일으킨 디지털 수행 밈입니다.",use:"스트레스 받을 때 목탁 앱 켜고 마음 다스리기",videos:[{p:"etc",t:"캐해랩 신조어 사전 개별 항목 — 석가머니 (9월 첫 등장)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.kaehaelab.com/sinjo/%EC%84%9D%EA%B0%80%EB%A8%B8%EB%8B%88"}]},
+{id:"bukangi",name:"부캉이",en:"BUKANGI THE SHARK",region:"한국",month:9,cat:"동물",glyph:"부",origin:"2026년 9월 부산 북항 수로에 갇힌 상어에게 붙은 애칭. 웹게임과 굿즈까지 나온, 구조를 응원하는 집단 관전의 주인공입니다.",use:"“부캉이 오늘은 나갔대?” 소식 챙겨보기",videos:[{p:"etc",t:"캐해랩 신조어 사전 개별 항목 — 부캉이 (9월 첫 등장)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.kaehaelab.com/sinjo/%EB%B6%80%EC%BA%89%EC%9D%B4"}]},
+{id:"janghangjun",name:"장항준적 사고",en:"JANG HANG-JUN MINDSET",region:"한국",month:2,cat:"감성",glyph:"장",origin:"영화감독 장항준의 낙천적인 태도에서 따온 말. 남의 시선을 무시하고 자기 행복을 최우선으로 두는 자유로운 사고방식을 가리킵니다.",use:"“남이 뭐라든 난 행복해, 장항준적 사고”",videos:[{p:"youtube",t:"2026 밈 결산 쇼츠 — 장항준적 사고",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.youtube.com/shorts/FKOiJnJvXPg"}]},
+{id:"santakarina",name:"산타카리나",en:"SANTA KARINA",region:"한국",month:12,cat:"유행어",glyph:"산",origin:"연말 막차 밈. 산타 복장의 카리나를 봤냐는 “오빠, 산타카리나 봤어?” 한마디가 2026년 밈 결산의 마지막 페이지를 장식했습니다.",use:"크리스마스 시즌에 “산타카리나 봤어?” 묻기",videos:[{p:"youtube",t:"‘여보, 산타 카리나 봤어?’ 밈 — 서울신문 기사",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://seoul.co.kr/news/life/2026/12/08/20261208500103"}]},
+{id:"skyrim-skeleton",name:"스카이림 해골 RAHHH",en:"SKYRIM SKELETON BANGING SHIELD",region:"글로벌",month:1,cat:"리액션",glyph:"💀",origin:"방패를 미친 듯이 두드리는 스카이림 해골 애니메이션에 비명 소리를 얹은 편집. Know Your Meme 1월 독자 투표 1위로, 말없이 소리 지르고 싶을 때 쓰는 리액션입니다.",use:"분노·결의의 순간에 해골 클립 투척",videos:[{p:"etc",t:"Know Your Meme 항목 — Skeleton Banging Shield",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://knowyourmeme.com/memes/skeleton-banging-shield"}]},
+{id:"soviet-brainrot",name:"소비에트 브레인롯",en:"SOVIET BRAINROT",region:"글로벌",month:1,cat:"AI",glyph:"☭",origin:"원자로에서 수영하고 위험 물질을 먹는 소련 시민들의 황당한 AI 영상에 차분한 다큐 내레이션을 얹은 패러디. 러시아·벨라루스 학생들이 선전을 비웃는 방식으로 받아들였습니다.",use:"진지한 내레이션으로 말도 안 되는 장면 설명하기",videos:[{p:"youtube",t:"Give Up Internet 개별 항목 — Soviet Brainrot",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://giveupinternet.com/w/soviet-brainrot/"}]},
+{id:"moltbook",name:"몰트북",en:"MOLTBOOK",region:"글로벌",month:1,cat:"AI",glyph:"🤖",origin:"사용자가 전부 AI 에이전트이고 인간은 구경만 하는 소셜 네트워크. 봇들이 며칠 만에 파벌을 만들고 종교까지 발명하며 ‘소프트웨어 동물원’이라 불렸습니다.",use:"“AI들끼리 노는 거 구경하는 중”",videos:[{p:"etc",t:"Know Your Meme 항목 — Moltbook",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://knowyourmeme.com/memes/sites/moltbook"}]},
+{id:"naoya",name:"나오야 헤어플립",en:"NAOYA HAIR FLIP",region:"글로벌",month:1,cat:"팬아트",glyph:"머",origin:"주술회전 나오야가 싸움 중 머리를 넘기는 한 컷을 온갖 캐릭터로 다시 그린 리드로우 밈. 머리카락 없는 캐릭터까지 동원된 1월의 팬아트 놀이입니다.",use:"경멸 섞인 여유를 표현할 때 이 포즈로",videos:[{p:"etc",t:"Know Your Meme 항목 — Naoya Hair Flip",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://knowyourmeme.com/memes/naoya-hair-flip"}]},
+{id:"drooling-cat",name:"침 흘리는 고양이",en:"DROOLING CAT",region:"글로벌",month:2,cat:"동물",glyph:"🐱",origin:"입을 벌리고 침을 흘리며 입력 처리를 멈춘 듯한 흐릿한 고양이 사진. 혼자면 당황, 떼로 모이면 ‘다 같이 이해 못 하는 댓글창’이 됩니다.",use:"이해 안 되는 글 아래 고양이 한 마리씩 소환",videos:[{p:"x",t:"meme.com 개별 항목 — Drooling Cat",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://meme.com/memes/drooling-cat-crowd-of-drooling-cats"}]},
+{id:"kirigiri",name:"키리기리 처형",en:"KIRIGIRI EXECUTION",region:"글로벌",month:2,cat:"리액션",glyph:"⚙",origin:"단간론파의 기계 처형 장면을 일요일 밤 이메일이 사람을 뭉개는 모습으로 재활용한 밈. 마감·불안·시선의 압박을 한 장으로 표현합니다.",use:"“월요일 메일함 열었을 때의 나”",videos:[{p:"x",t:"Know Your Meme 개별 항목 — Kirigiri Execution",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://knowyourmeme.com/memes/kirigiri-execution"}]},
+{id:"japan-footsteps",name:"일본 발소리 복붙",en:"JAPAN FOOTSTEPS COPYPASTA",region:"글로벌",month:2,cat:"텍스트",glyph:"👣",origin:"일본은 통근객 발소리를 전기로 바꾼다는, 갈수록 황당해지는 공학 디테일의 장문 복붙. 인프라·기차·일본 글 아래 어김없이 붙는 올해의 코피파스타입니다.",use:"아무 글에나 진지한 척 이 장문 붙여넣기",videos:[{p:"x",t:"Give Up Internet 개별 항목 — Japan Footsteps Copypasta",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://giveupinternet.com/w/japan-footsteps-copypasta/"}]},
+{id:"grammy-luther",name:"그래미는 루서 밴드로스에게",en:"THE GRAMMY GOES TO LUTHER VANDROSS",region:"글로벌",month:2,cat:"음악",glyph:"🏆",origin:"그래미 시상식에서 셰어가 올해의 레코드 수상자를 고인이 된 루서 밴드로스로 발표했다가 켄드릭 라마와 SZA의 ‘Luther’로 정정한 순간. 한 줄짜리 밈이 시상 시즌을 지배했습니다.",use:"이름 헷갈렸을 때 “그래미는 루서에게…”",videos:[{p:"etc",t:"NME 기사 — 셰어의 그래미 오수상 (루서 밴드로스)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://www.nme.com/news/music/watch-cher-accidentally-give-kendrick-lamar-and-szas-record-of-the-year-grammy-to-luther-vandross-instead-of-luther-3926934"}]},
+{id:"chainsaw-thanks",name:"고마워… 체인소 맨",en:"THANK YOU... CHAINSAW MAN",region:"글로벌",month:3,cat:"팬아트",glyph:"🪚",origin:"체인소 맨 최종화에서 작품 제목 자체에게 감사하는 메타 개그. 온갖 작품명으로 바꿔 그린 리드로우가 Know Your Meme 3월 밈 1위를 차지했습니다.",use:"“고마워… ○○” — 좋아하는 작품 이름 넣기",videos:[{p:"x",t:"Know Your Meme 3월 밈 1위 — 고마워 체인소 맨",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://knowyourmeme.com/editorials/poll/see-the-winner-of-march-2026s-meme-of-the-month"}]},
+{id:"ai-slop",name:"네 AI 슬롭은 지루해",en:"YOUR AI SLOP BORES ME",region:"글로벌",month:3,cat:"AI",glyph:"🥱",origin:"AI 게시물에 다는 한마디에서 출발해, 인간이 AI인 척하며 남의 프롬프트에 답하는 웹사이트 게임까지 나온 밈. 슬롭에 지친 인터넷의 반격입니다.",use:"AI 티 나는 글에 “네 AI 슬롭은 지루해”",videos:[{p:"etc",t:"Know Your Meme 항목 — Your AI Slop Bores Me",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://knowyourmeme.com/memes/sites/your-ai-slop-bores-me"}]},
+{id:"wallahi",name:"Say Wallahi Bro",en:"SAY WALLAHI BRO",region:"글로벌",month:3,cat:"리액션",glyph:"🙏",origin:"눈물 그렁한 아이쇼스피드가 믿을 수 없는 소식을 들은 상대에게 “say wallahi bro(신에게 맹세해)”라고 요구하는 장면. 너무 좋거나 나쁘거나 황당한 소식의 만능 리액션입니다.",use:"믿기 힘든 소식에 “say wallahi bro”",videos:[{p:"etc",t:"Know Your Meme 항목 — Say Wallahi Bro",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://knowyourmeme.com/memes/say-wallahi-bro"}]},
+{id:"socrates-skeleton",name:"소크라테스 해골",en:"SOCRATES SKELETON",region:"글로벌",month:3,cat:"AI",glyph:"🏺",origin:"시간여행 해골이 고대 그리스에 떨어져 질문을 멈추지 않는 소크라테스에게 짜증 내는 AI 영상 시리즈. 낚시로 홍보됐지만 시트콤으로 소비됐습니다.",use:"질문 많은 사람에게 해골의 표정으로 답하기",videos:[{p:"etc",t:"Know Your Meme 항목 — Socrates Skeleton Ragebait",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://knowyourmeme.com/memes/socrates-skeleton-ragebait-videos"}]},
+{id:"thragg",name:"스래그 패널 리드로우",en:"THRAGG PANEL REDRAW",region:"글로벌",month:4,cat:"팬아트",glyph:"👑",origin:"인빈시블의 스래그와 빌트루마이트 패널을 애니·만화·게임 캐릭터로 다시 그리는 밈. 4월 말부터 5월까지 팬덤마다 자기 버전이 나왔습니다.",use:"위압적인 등장 장면을 좋아하는 캐릭터로 교체",videos:[{p:"x",t:"meme.com 개별 항목 — Thragg Panel (올해의 밈 13위)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://meme.com/memes/thragg-and-viltrumites-panel"}]},
+{id:"christof",name:"감독 크리스토프",en:"DIRECTOR CHRISTOF",region:"글로벌",month:5,cat:"리액션",glyph:"🎬",origin:"트루먼 쇼의 감독 크리스토프가 관제실에서 다음 불편을 지시하는 장면. 일찍 떠나는 버스, 고장 난 프린터까지 ‘누가 내 하루를 연출하나’ 싶은 순간에 붙입니다.",use:"꼬이는 하루에 “크리스토프, 그만해”",videos:[{p:"etc",t:"Know Your Meme 항목 — Director Christof",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://knowyourmeme.com/memes/director-christof-truman-show"}]},
+{id:"homer-barts",name:"호머가 바트들을 풀어놨다",en:"HOMER LET THE BARTS OUT",region:"글로벌",month:5,cat:"음악",glyph:"🍩",origin:"호머 심슨이 바트 복제 수십 명을 스프링필드에 풀어놓고 통제 불능이 되는 AI 노래·영상. 마지가 리사들을 막는 속편 밈까지 스스로 낳았습니다.",use:"통제 불능 상황을 이 노래로 설명하기",videos:[{p:"etc",t:"meme.com 항목 — Homer Let the Barts Out",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://meme.com/memes/homer-let-the-barts-out"}]},
+{id:"train-dog",name:"기차 개",en:"TRAIN DOG",region:"글로벌",month:6,cat:"동물",glyph:"🚂",origin:"증기기관차 앞에 골든리트리버 머리를 조잡하게 붙여 엔진 박자에 헐떡이는 편집. 2,800만 뷰를 넘겼고, AI로 다시 만들면 ‘기차 개를 완전히 오해한 것’이라는 규칙까지 생겼습니다.",use:"일부러 못 만든 편집이 제일 사랑받는 시대",videos:[{p:"etc",t:"Know Your Meme 항목 — Train Dog",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://knowyourmeme.com/memes/train-dog"}]},
+{id:"miku-custody",name:"미쿠 양육권 쟁탈전",en:"MIKU CUSTODY BATTLE",region:"글로벌",month:6,cat:"스포츠",glyph:"🎤",origin:"월드컵 경기를 하츠네 미쿠 양육권 재판으로 바꾼 밈. 각 나라의 ‘국가대표 미쿠’가 걸려 있고, 지면 미쿠를 상대에게 빼앗깁니다.",use:"축구에 관심 없는 팬덤이 월드컵을 즐기는 법",videos:[{p:"etc",t:"meme.com 항목 — Hatsune Miku World Cup Custody Battle",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://meme.com/memes/hatsune-miku-world-cup-custody-battle"}]},
+{id:"beast-law",name:"짐승법",en:"BEAST LAW",region:"글로벌",month:7,cat:"동물",glyph:"🦬",origin:"옐로스톤에서 들소가 관광객을 던지고 뱀 수백 마리가 강을 떠다닌 주말 이후 선언된 원칙. 자연에는 자체 법률 체계가 있고 지금 개정 중이라는 뜻으로 모든 동물 영상에 인용됩니다.",use:"동물 영상 아래 “짐승법 적용 중” 댓글",videos:[{p:"etc",t:"Give Up Internet 항목 — Beast Law",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://giveupinternet.com/w/beast-law/?k=correction"}]},
+{id:"mbappe-special",name:"음바페 스페셜",en:"MBAPPÉ SPECIAL",region:"글로벌",month:7,cat:"스포츠",glyph:"🍽",origin:"시그니처 요리를 묻자 음바페가 ‘음바페 스페셜은 아무것도 없다’고 답한 데서 나온 말. 빈 냉장고, 백지 시험지, 취소된 약속을 가리키는 명사가 됐습니다.",use:"“주말에 뭐 했어?” “음바페 스페셜”",videos:[{p:"etc",t:"meme.com 항목 — Mbappe Special",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://meme.com/memes/mbappe-special"}]},
+{id:"sophie-pointing",name:"소피 커닝햄 포인팅",en:"SOPHIE CUNNINGHAM POINTING",region:"글로벌",month:7,cat:"스포츠",glyph:"👉",origin:"WNBA 경기에서 인디애나 피버의 소피 커닝햄이 드완나 보너를 약 22초간 말없이 가리킨 장면. 누군가를 지목해 부를 때 쓰는 템플릿이 됐습니다.",use:"말없이 손가락으로 지목하기",videos:[{p:"youtube",t:"meme.com 개별 항목 — Sophie Cunningham Pointing (올해의 밈 11위)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://meme.com/memes/sophie-cunningham-pointing"}]},
+{id:"kinda-chic",name:"Kinda Chic",en:"KINDA CHIC",region:"글로벌",month:8,cat:"유행어",glyph:"💅",origin:"“극단적인 마름이 대세인 세상에서 통통한 게 kinda chic하다”는 영상이 5일 만에 좋아요 19만을 넘기며 여름의 문장이 됐습니다. 뭐든 kinda chic하게 포장하는 포맷입니다.",use:"“이거 좀 kinda chic한데?” 만능 칭찬으로",videos:[{p:"etc",t:"meme.com 항목 — Kinda Chic Trend",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://meme.com/memes/kinda-chic-trend"}]},
+{id:"la-fairs",name:"라 페어스",en:"LA FAIRS",region:"글로벌",month:9,cat:"유행어",glyph:"🎡",origin:"스트리머 브레이든이 라 피스와 ‘fairs’를 억지로 합친 아이러니 밈. 9월 초 빠르게 퍼지며 밈이 밈을 낳는 계보를 만들었습니다.",use:"아무 말이나 고대 지혜처럼 “라 페어스”",videos:[{p:"tiktok",t:"meme.com 개별 항목 — La Fairs (올해의 밈 14위)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://meme.com/memes/la-fairs"}]},
+{id:"jean-phil",name:"장 필",en:"JEAN PHIL",region:"글로벌",month:9,cat:"AI",glyph:"👱",origin:"완벽하게 대칭인 금발 단발에 말린 콧수염, 정장 차림의 인터넷 페르소나. 9월 내내 실존 인물인지 AI인지 논쟁이 벌어졌습니다.",use:"“이 사람 진짜야 AI야?” 논쟁의 주인공",videos:[{p:"instagram",t:"meme.com 개별 항목 — Jean Phil (올해의 밈 15위)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://meme.com/memes/jean-phil"}]},
+{id:"things-to-say",name:"Things to Say",en:"THINGS TO SAY",region:"글로벌",month:9,cat:"텍스트",glyph:"🗣",origin:"멋진 사진 아래 연인의 아버지나 면접관에게 하면 안 되는 말을 일부러 나열하는 허슬 컬처 패러디 이미지 매크로입니다.",use:"“면접관에게 할 말” 목록에 최악의 조언 적기",videos:[{p:"x",t:"meme.com 개별 항목 — Things to Say",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://meme.com/memes/things-to-say"}]},
+{id:"remember-nov",name:"2026년 11월이 온다",en:"REMEMBER, NOVEMBER 2026 IS COMING",region:"글로벌",month:9,cat:"텍스트",glyph:"🐻‍❄️",origin:"2023년 북극곰 농담의 만기가 돌아온 밈. 오래전 던진 약속이 실제로 다가오자 모두가 상기시키는 포맷으로 부활했습니다.",use:"미뤄둔 약속의 날짜가 다가올 때 소환",videos:[{p:"etc",t:"meme.com 항목 — Remember November 2026 Is Coming",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://meme.com/memes/remember-november-2026-is-coming"}]},
+{id:"snow-leopard",name:"눈표범 발 내밀기",en:"SNOW LEOPARD PAWS AT YOU",region:"글로벌",month:10,cat:"동물",glyph:"🐆",origin:"얼굴 합성한 귀여운 눈표범이 작은 발을 내미는 리액션 이미지. 10월에 퍼져 Know Your Meme 11월 투표 3위까지 올랐습니다.",use:"부탁할 때 눈표범 발 사진 투척",videos:[{p:"etc",t:"Know Your Meme 항목 — Snow Leopard Paws at You",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://knowyourmeme.com/memes/snow-leopard-paws-at-you"}]},
+{id:"black-cat-clap",name:"박수 치는 검은 고양이",en:"BLACK CAT CLAPPING",region:"글로벌",month:10,cat:"동물",glyph:"🐈‍⬛",origin:"인간 팔을 단 검은 고양이가 천천히 박수 치는 AI 클립. 일주일 만에 나쁜 행동을 비꼬며 박수치는 그린스크린 포맷이 됐습니다.",use:"한심한 소식에 고양이 박수 얹기",videos:[{p:"tiktok",t:"meme.com 개별 항목 — Black Cat Clapping (올해의 밈 21위)",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://meme.com/memes/black-cat-clapping"}]},
+{id:"mi-chico",name:"Mi Chico 댄스",en:"MI CHICO DANCE",region:"글로벌",month:10,cat:"챌린지",glyph:"💃",origin:"가을 브레인롯의 사운드트랙. 개부터 젠슨 황까지 온갖 존재가 같은 안무를 추는 AI 댄스 트렌드로 번져 곡을 영국 차트 80위에서 36위까지 끌어올렸습니다.",use:"누구든 Mi Chico 안무 추는 AI 영상 만들기",videos:[{p:"etc",t:"Medium 글 — Mi Chico 댄스 트렌드",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://medium.com/@kim1027/mi-chico-toc-toc-dame-hombro-the-three-dance-trends-of-autumn-2026-and-how-to-do-them-without-5e12af38cf81"}]},
+{id:"mogging",name:"모깅",en:"MOGGING",region:"글로벌",month:11,cat:"유행어",glyph:"😎",origin:"외모·존재감으로 상대를 압도한다는 뜻의 ‘모깅’이 콜린스 올해의 단어로 뽑혔습니다. ‘-maxxing’과 함께 2026년 자기계발 밈 언어를 지배했습니다.",use:"“오늘 완전 모깅했어” — 존재감 자랑하기",videos:[{p:"etc",t:"Collins 올해의 단어 2026 글 — 모깅",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://blog.collinsdictionary.com/language-lovers/collins-word-of-the-year-2026-a-year-of-being-outdone/"}]},
+{id:"pirate-token",name:"포트나이트 해적 상점 토큰",en:"FORTNITE PIRATE SHOP TOKEN",region:"글로벌",month:11,cat:"일상",glyph:"🏴‍☠️",origin:"11월 시즌의 극희귀 아이템으로, 얻으면 4주간 아이템 상점을 무료로 쓸 수 있습니다. 플레이어들이 상자 사냥에 미쳐버린 11월의 소동입니다.",use:"희귀템 하나에 온 서버가 달려드는 풍경",videos:[{p:"etc",t:"Know Your Meme 항목 — Fortnite Pirate Shop Token",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://knowyourmeme.com/memes/fortnite-pirate-shop-token-pirate-coin"}]},
+{id:"wearing-styling",name:"Wearing vs Styling",en:"WEARING VS STYLING",region:"글로벌",month:12,cat:"챌린지",glyph:"👗",origin:"평범한 착장에 ‘Wearing’, 비트 드롭과 함께 레이어·주얼리·가방을 더한 같은 옷에 ‘Styling’ 자막을 붙이는 비포·애프터 포맷. 12월 피드를 지배했습니다.",use:"같은 옷, 스타일링만으로 변신 인증하기",videos:[{p:"etc",t:"Virlo 트렌드 항목 — Wearing vs Styling",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://virlo.ai/trends/wearing-vs-styling-outfit"}]},
+{id:"gta6-girl",name:"GTA6 여자 버전",en:"GIRL VERSION OF GTA6",region:"글로벌",month:12,cat:"챌린지",glyph:"🎮",origin:"12월 틱톡 트렌드. GTA6의 세계를 여자 버전으로 뒤집어 연기하는 포맷이 연말 피드를 채웠습니다.",use:"게임 세계관을 성별 반전해 연기하기",videos:[{p:"etc",t:"GTA for Girls AI 영상 트렌드 글",views:null,likes:null,asof:"2026년 결산 자료 기준",url:"https://zooop.ai/blog/gta-for-girls-ai-video"}]}
+];
+
+
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+var PLAT={tiktok:"TikTok",youtube:"YouTube",instagram:"Instagram",x:"X",etc:"기타"};
+
+var PAGE=24;
+var state={q:"",region:"전체",platform:"전체",cat:"전체",month:0,sort:"recent",shown:PAGE};
+var reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function isMobile(){return window.matchMedia("(max-width:640px)").matches;}
+/* land results just below the sticky controls, never hidden under them */
+function scrollToResults(){
+  var meta=document.getElementById("resultmeta");
+  var bar=document.querySelector(".controls");
+  var y=meta.getBoundingClientRect().top+window.scrollY-(bar?bar.offsetHeight:0)-12;
+  window.scrollTo({top:Math.max(0,y),behavior:reducedMotion?"auto":"smooth"});
+}
+function scrollToResultsIfHidden(){
+  var meta=document.getElementById("resultmeta");
+  var bar=document.querySelector(".controls");
+  if(meta.getBoundingClientRect().top<(bar?bar.offsetHeight:0))scrollToResults();
+}
+function updateFilterBtn(){
+  var n=(state.region!=="전체")+(state.platform!=="전체")+(state.cat!=="전체")+(state.month?1:0);
+  document.getElementById("filterBtn").textContent=n?"필터 · "+n:"필터";
+}
+function collapseFilters(){
+  document.getElementById("filters").classList.remove("open");
+  document.getElementById("filterBtn").setAttribute("aria-expanded","false");
+}
+document.getElementById("filterBtn").addEventListener("click",function(){
+  var f=document.getElementById("filters"),open=f.classList.toggle("open");
+  this.setAttribute("aria-expanded",open?"true":"false");
+});
+
+
+/* chips */
+function buildChips(id,values,key){
+  var box=document.getElementById(id);
+  values.forEach(function(val){
+    var b=document.createElement("button");b.className="chip";b.textContent=val;
+    b.setAttribute("aria-pressed",state[key]===val?"true":"false");
+    b.onclick=function(){state[key]=val;state.shown=PAGE;
+      box.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",c===b?"true":"false");});
+      render();updateFilterBtn();
+      if(isMobile())collapseFilters();
+      scrollToResults();};
+    box.appendChild(b);
+  });
+}
+buildChips("regionChips",["전체","한국","글로벌"],"region");
+buildChips("platformChips",["전체","TikTok","YouTube","Instagram","X"],"platform");
+var cats=["전체"];MEMES.forEach(function(m){if(cats.indexOf(m.cat)<0)cats.push(m.cat);});
+buildChips("catChips",cats,"cat");
+
+/* timeline */
+(function(){
+  var box=document.getElementById("timeline");
+  for(var mo=1;mo<=12;mo++){
+    (function(mo){
+      var c=MEMES.filter(function(m){return m.month===mo;}).length;
+      var b=document.createElement("button");b.className="tmonth";
+      b.innerHTML='<div class="m">'+mo+'월</div><div class="c">'+(c?c+"개":"—")+'</div>';
+      b.disabled=!c;b.setAttribute("aria-pressed","false");
+      b.onclick=function(){
+        state.month=(state.month===mo?0:mo);
+        box.querySelectorAll(".tmonth").forEach(function(x,i){
+          x.setAttribute("aria-pressed",state.month===i+1?"true":"false");});
+        state.shown=PAGE;render();updateFilterBtn();scrollToResults();
+      };
+      box.appendChild(b);
+    })(mo);
+  }
+})();
+
+var qTimer=null;
+document.getElementById("q").addEventListener("input",function(e){
+  var v=e.target.value.trim();
+  clearTimeout(qTimer);
+  qTimer=setTimeout(function(){state.q=v;state.shown=PAGE;render();scrollToResultsIfHidden();},180);
+});
+document.getElementById("sort").addEventListener("change",function(e){
+  state.sort=e.target.value;state.shown=PAGE;render();scrollToResults();
+});
+document.getElementById("loadmoreBtn").addEventListener("click",function(){
+  var firstNew=state.shown;
+  state.shown+=PAGE;render();
+  /* land on the first newly added card so the expansion is unmistakable */
+  var card=document.querySelectorAll("#grid .card")[firstNew];
+  if(card){
+    var bar=document.querySelector(".controls");
+    var y=card.getBoundingClientRect().top+window.scrollY-(bar?bar.offsetHeight:0)-12;
+    window.scrollTo({top:Math.max(0,y),behavior:reducedMotion?"auto":"smooth"});
+    card.focus({preventScroll:true});
+  }
+});
+document.getElementById("resetBtn").addEventListener("click",function(){
+  state={q:"",region:"전체",platform:"전체",cat:"전체",month:0,sort:state.sort,shown:PAGE};
+  document.getElementById("q").value="";
+  document.querySelectorAll(".chip").forEach(function(c){
+    c.setAttribute("aria-pressed",c.textContent==="전체"?"true":"false");});
+  document.querySelectorAll(".tmonth").forEach(function(x){x.setAttribute("aria-pressed","false");});
+  render();updateFilterBtn();scrollToResults();
+});
+var totop=document.getElementById("totop");
+window.addEventListener("scroll",function(){
+  totop.classList.toggle("show",window.scrollY>600);
+},{passive:true});
+totop.addEventListener("click",function(){
+  window.scrollTo({top:0,behavior:reducedMotion?"auto":"smooth"});
+});
+
+var PLAT_KO={tiktok:"틱톡",youtube:"유튜브 쇼츠",instagram:"인스타그램 릴스",x:"엑스 트위터",etc:"기타"};
+var ALIAS={"샤갈":"쌰갈","엘":"l","엘을":"l을","엘을가져가":"l을가져가","엘가져가":"l을가져가","이징":"아이찡"};
+function norm(s){return (s||"").toLowerCase().replace(/[\s\u00b7.,!?~'"“”‘’()\[\]{}<>|/\\:;_-]+/g,"");}
+function tokenVariants(tok){
+  var t=norm(tok),out=[t];
+  if(ALIAS[t])out.push(ALIAS[t]);
+  var stripped=t.replace(/(했어요|했어|해요|하다|했음|하는|한|을|를|이|가|은|는|에|에서|으로|로|와|과|도|만|의)$/,"");
+  if(stripped&&stripped!==t)out.push(stripped);
+  var stripped2=stripped.replace(/(을|를|이|가|은|는|에|에서|으로|로|와|과|도|만|의)$/,"");
+  if(stripped2&&out.indexOf(stripped2)<0)out.push(stripped2);
+  return out.filter(function(x){return x.length>0;});
+}
+function editDist(a,b){
+  if(Math.abs(a.length-b.length)>1)return 2;
+  var prev=[],i,j;
+  for(j=0;j<=b.length;j++)prev[j]=j;
+  for(i=1;i<=a.length;i++){var cur=[i];
+    for(j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    prev=cur;}
+  return prev[b.length];
+}
+function matchesQuery(m,q){
+  var fields=[m.name,m.en,m.region,m.cat,m.month+"월",m.origin.replace(/<[^>]+>/g,""),m.use,
+    m.videos.map(function(v){return v.t+" "+PLAT[v.p]+" "+PLAT_KO[v.p];}).join(" ")];
+  var hay=norm(fields.join(" "));
+  var words=fields.join(" ").split(/\s+/).map(norm).filter(Boolean).concat([norm(m.name),norm(m.en),norm(m.use)]);
+  return q.split(/\s+/).filter(Boolean).every(function(tok){
+    var vars=tokenVariants(tok);
+    if(vars.some(function(v){return hay.indexOf(v)>=0;}))return true;
+    /* 오타 허용: 4자 이상 토큰은 단어와 편집거리 1까지 */
+    return vars.some(function(v){
+      return v.length>=4&&words.some(function(w){return editDist(v,w)<=1;});
+    });
+  });
+}
+function linkKind(v){
+  if(v.roundup)return{label:"총정리 출처·기사",cls:"etc",video:false,roundup:true};
+  var u=v.url||"";
+  if(/youtube\.com|youtu\.be/.test(u))return{label:"YouTube",cls:"youtube",video:true};
+  if(/tiktok\.com/.test(u))return{label:"TikTok",cls:"tiktok",video:true};
+  if(/instagram\.com/.test(u))return{label:"Instagram",cls:"instagram",video:true};
+  if(/(^|\/\/)(www\.)?(x|twitter)\.com/.test(u))return{label:"X",cls:"x",video:true};
+  return{label:"출처·기사",cls:"etc",video:false};
+}
+function filtered(){
+  var list=MEMES.filter(function(m){
+    if(state.region!=="전체"&&m.region!==state.region)return false;
+    if(state.cat!=="전체"&&m.cat!==state.cat)return false;
+    if(state.month&&m.month!==state.month)return false;
+    if(state.platform!=="전체"&&!m.videos.some(function(v){return PLAT[v.p]===state.platform;}))return false;
+    if(state.q&&!matchesQuery(m,state.q))return false;
+    return true;
+  });
+  list.sort(function(a,b){
+    if(state.sort==="name")return a.name.localeCompare(b.name,"ko");
+    return b.month-a.month;
+  });
+  return list;
+}
+
+function render(){
+  var list=filtered(),grid=document.getElementById("grid");
+  var visible=list.slice(0,state.shown);
+  document.getElementById("resultmeta").innerHTML=
+    "<b>"+list.length+"개</b> 밈 중 "+visible.length+"개 표시"+(state.month?" · 2026년 "+state.month+"월":" · 2026년 전체")+
+    " · "+({recent:"최신순",name:"이름순"})[state.sort];
+  document.getElementById("empty").hidden=list.length>0;
+  var lm=document.getElementById("loadmore"),lmBtn=document.getElementById("loadmoreBtn");
+  var remaining=list.length-visible.length;
+  lm.hidden=remaining<=0;
+  lmBtn.disabled=remaining<=0;
+  lmBtn.textContent="더 보기 ("+remaining+"개 남음)";
+  grid.innerHTML=visible.map(function(m){
+    var bv=m.videos[0];
+    var color=COLORS[MEMES.indexOf(m)%COLORS.length];
+    return '<button class="card" data-id="'+m.id+'" aria-label="'+esc(m.name)+' 상세 보기">'+
+      '<span class="poster" style="background:'+color+'" data-glyph="'+esc(m.glyph)+'">'+
+        '<span class="tags"><span class="tag">'+m.region+'</span><span class="tag light">2026.'+m.month+'</span><span class="tag light">'+m.cat+'</span></span>'+
+        '<span><span class="title">'+esc(m.name)+'</span><br><span class="en">'+esc(m.en)+'</span></span>'+
+      '</span>'+
+      '<span class="cardbody">'+
+        '<span class="origin">'+m.origin+'</span>'+
+        '<span class="use">'+esc(m.use)+'</span>'+
+
+        (bv?'<span class="bestvid"><span class="plat '+linkKind(bv).cls+'">'+linkKind(bv).label+'</span> '+esc(bv.t)+'</span>':'')+
+      '</span></button>';
+  }).join("");
+  grid.querySelectorAll(".card").forEach(function(c){
+    c.onclick=function(){openSheet(c.getAttribute("data-id"),c);};
+  });
+}
+
+
+/* detail sheet */
+var overlay=document.getElementById("overlay"),sheet=document.getElementById("sheet"),lastTrigger=null;
+function openSheet(id,trigger){
+  lastTrigger=trigger||null;
+  var m=MEMES.filter(function(x){return x.id===id;})[0];if(!m)return;
+  var color=COLORS[MEMES.indexOf(m)%COLORS.length];
+  var vids=m.videos;
+  sheet.innerHTML=
+    '<div class="sheetposter" style="background:'+color+'">'+
+      '<button class="closebtn" id="closeBtn" aria-label="닫기">✕</button>'+
+      '<span class="tags" style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">'+m.region+'</span><span class="tag light">2026년 '+m.month+'월</span><span class="tag light">'+m.cat+'</span></span>'+
+      '<div class="title" id="sheetTitle">'+esc(m.name)+'</div>'+
+      '<div style="font-family:Archivo,sans-serif;font-weight:800;opacity:.75">'+esc(m.en)+'</div>'+
+    '</div>'+
+    '<div class="sheetbody">'+
+      '<h3>어디서 시작됐나</h3><p>'+m.origin+'</p>'+
+      '<h3>이렇게 쓴다</h3><p>'+esc(m.use)+'</p>'+
+      '<h3>대표 영상·출처</h3><div class="vidlist">'+
+      vids.map(function(v){
+        var k=linkKind(v);
+        return '<div class="vid"><div class="top"><span class="vt">'+esc(v.t)+'</span>'+
+          '<span class="plat '+k.cls+'">'+k.label+'</span></div>'+
+          '<a class="watchlink" href="'+v.url+'" target="_blank" rel="noopener">'+(k.roundup?"총정리 출처·기사 열기 ↗":k.video?"영상 열기 ↗":"출처·기사 열기 ↗")+'</a></div>';
+      }).join("")+
+      '</div></div>';
+  sheet.scrollTop=0;
+  overlay.classList.add("open");
+  document.body.classList.add("locked");
+  document.getElementById("closeBtn").onclick=closeSheet;
+  document.getElementById("closeBtn").focus();
+}
+function closeSheet(){
+  if(!overlay.classList.contains("open"))return;
+  overlay.classList.remove("open");
+  document.body.classList.remove("locked");
+  if(lastTrigger)lastTrigger.focus();
+}
+overlay.addEventListener("click",function(e){if(e.target===overlay)closeSheet();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
+
+
+
+render();
+</script>
+</body>
+</html>
